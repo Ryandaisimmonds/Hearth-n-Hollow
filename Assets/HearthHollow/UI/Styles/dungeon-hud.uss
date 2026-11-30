@@ -122,6 +122,7 @@
 /* ticket 31: locked HUD slots get a padlock and a hint line */
 .dhud__lock { position: absolute; left: 0; right: 0; top: 0; bottom: 0; font-size: 22px; -unity-text-align: middle-center; color: #ffe7a8; background-color: rgba(0, 0, 0, 0.45); border-radius: 8px; }
 .dhud__ability--padlocked { border-color: rgba(255, 210, 120, 0.35); }
+.dhud__ability--padlocked .dhud__icon-slot { opacity: 0.3; }   /* playtest ticket 20: the locked dash icon showed through its padlock */
 .dhud__lock-hint { color: var(--hh-gold-soft); margin-top: 4px; white-space: normal; max-width: 520px; }
 
 /* ticket 48: the bag's holding box (an item picked up with a full bag) */
