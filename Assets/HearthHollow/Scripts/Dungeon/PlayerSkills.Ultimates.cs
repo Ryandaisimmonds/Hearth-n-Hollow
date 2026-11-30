@@ -66,7 +66,7 @@ namespace HearthHollow.Dungeon
             if (fh > 0) DungeonHud.Number(Body + Vector2.up * 0.8f, "+" + fh, "dnum--heal");
             // and a great cookfire where you stand
             var froom = _dc.CurrentRoom; Vector2 fat = froom != null ? froom.NearestWalkable(Feet) : Feet;
-            float crad = 2.8f; float life = m.duration; int perTick = Mathf.Max(1, Mathf.RoundToInt(3f * _mods.skillPower));
+            float crad = 2.8f; float life = m.duration; int perTick = Mathf.Max(1, Mathf.RoundToInt(1f * _mods.skillPower));   // ticket 03: was 3 every half second (up to 48 HP)
             var fl = DungeonFx.Flash(fat + new Vector2(0, 0.4f), fire, crad * 2.4f, 1.8f, life);
             LightSetup.CastShadows(fl, 0.7f, 0.45f);
             DungeonFx.Spawn(DungeonFx.Flame, fat + new Vector2(0, 0.3f), fire, life, 1.7f, 1.3f, 0f, DungeonController.SortOrder(fat.y) + 2, true);

@@ -112,6 +112,8 @@ namespace HearthHollow.UI
         void StopTick() { if (_tick != null) _tick.Pause(); }
 
         // ───── the heat bar ─────
+        float _gameTarget = 0.72f;
+
         void CookPressed()
         {
             if (_mode == Mode.Cooking) { StopGame(); return; }
@@ -121,7 +123,7 @@ namespace HearthHollow.UI
             var r = C.Recipe(_recipeId);
             float perfect, good;
             Cooking.CookZones(C, S.Profile, r.station, out perfect, out good);
-            float target = C.tuning.cookGameTarget;
+            float target = _gameTarget = Random.Range(0.4f, 0.85f);   // ticket 14: the gold zone moves each cook (was always 0.72)
             _gamePerfect.style.left = Length.Percent((target - perfect / 2f) * 100f);
             _gamePerfect.style.width = Length.Percent(perfect * 100f);
             _gameGood.style.left = Length.Percent((target - good / 2f) * 100f);
@@ -149,7 +151,7 @@ namespace HearthHollow.UI
             float now = UIKit.Now;
             if (!(_gameTrack.worldBound.width > 1f) || !(_fx.Layer.worldBound.width > 1f)) return;   // not laid out yet
             var r = C.Recipe(_recipeId);
-            int zone = r != null ? Cooking.CookGrade(C, S.Profile, r.station, _gameMarker01) : 0;   // 2 gold, 1 warm, 0 plain
+            int zone = r != null ? Cooking.CookGrade(C, S.Profile, r.station, _gameMarker01, _gameTarget) : 0;   // 2 gold, 1 warm, 0 plain
             _gameMarker.EnableInClassList("gather-bar__marker--gold", zone == 2);
             Vector2 mark = _fx.At(_gameMarker, new Vector2(0.5f, 0.2f));
             if (now >= _steamT)   // steam rises off the whole pan
@@ -178,7 +180,7 @@ namespace HearthHollow.UI
             StopTick();
             HearthHollow.Runtime.GameAudio.StopLoop();
             var r = C.Recipe(_recipeId);
-            int grade = Cooking.CookGrade(C, S.Profile, r.station, _gameMarker01);
+            int grade = Cooking.CookGrade(C, S.Profile, r.station, _gameMarker01, _gameTarget);
             var meal = S.Cook(_recipeId, new CookChoice { grade = grade });
             if (meal == null) { SetMode(Mode.Ready); return; }
             // the result card

@@ -23,6 +23,9 @@
     position: absolute; top: 76px; left: 0; right: 0;
     align-items: center;
 }
+/* playtest ticket 28: in the dungeon the HUD panel fills the top-left, so toasts start below it and wrap */
+.hh-toasts--dungeon { top: 230px; }
+.hh-toasts--dungeon .toast { max-width: 640px; white-space: normal; -unity-text-align: middle-center; }
 
 .screen {
     position: absolute; left: 0; top: 0; right: 0; bottom: 0;

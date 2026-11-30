@@ -1,4 +1,5 @@
 // Hearth & Hollow — end-of-run summary (already settled by the session: LastSummary).
+using System.Collections.Generic;
 using HearthHollow.Core;
 using HearthHollow.Data;
 using UnityEngine;
@@ -90,7 +91,7 @@ namespace HearthHollow.UI
                     if (k != null) story.Add(UIKit.L(k.description, "small", "muted"));
                 }
                 if (!string.IsNullOrEmpty(s.storyText)) story.Add(UIKit.L(s.storyText, "summary__story-text"));
-                story.Add(UIKit.L("📖 Next: " + Routes.Objective(C, S.Profile), "small", "summary__next"));
+                story.Add(UIKit.L("📖 Next: " + (Features.WrenGuides ? S.Story.Objective : Routes.Objective(C, S.Profile)), "small", "summary__next"));   // ticket 17: in the slice, Wren's next step (the Ember Path named hidden routes)
                 _body.Add(story);
             }
 
@@ -150,12 +151,14 @@ namespace HearthHollow.UI
             }
             _body.Add(goods);
 
-            if (s.unlockedRouteIds != null && s.unlockedRouteIds.Count > 0)
+            var shownUnlocks = new List<string>();   // ticket 17: only routes this build shows (Berry Hunt is hidden in the slice)
+            if (s.unlockedRouteIds != null) foreach (var id in s.unlockedRouteIds) if (Slice.ShowsRoute(id)) shownUnlocks.Add(id);
+            if (shownUnlocks.Count > 0)
             {
                 var un = UIKit.E("summary__section", "summary__unlocks");
                 un.Add(Art.IconText("map", "🗺️", "New routes unlocked!", "subhead"));
-                for (int i = 0; i < s.unlockedRouteIds.Count; i++)
-                    un.Add(UIKit.L("🔓 " + UIKit.RouteName(C, s.unlockedRouteIds[i]), "summary__unlock"));
+                for (int i = 0; i < shownUnlocks.Count; i++)
+                    un.Add(UIKit.L("🔓 " + UIKit.RouteName(C, shownUnlocks[i]), "summary__unlock"));
                 _body.Add(un);
             }
         }

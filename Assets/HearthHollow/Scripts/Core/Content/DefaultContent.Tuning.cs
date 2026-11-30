@@ -16,6 +16,11 @@ namespace HearthHollow.Core
             t.enemiesPerRoomMax = 3;
             t.materialDropChance = 0.09f;
             t.materialDropPerFloor = 0.06f;
+            // playtest 30 Nov 2026 (content 47)
+            t.bossHpMult = 6f;              // ticket 02: bosses fell in ~5 s (was 2.5)
+            t.killCoinPerDiff = 2;          // ticket 11: deep kills paid ~3× a Meadow kill (was 4)
+            t.gradeMultUncommon = 1.25f;    // ticket 14: quality is a nudge, tiers are the jump (was 1.5)
+            t.gradeMultRare = 1.5f;         // (was 2)
             // ── starterPantry (4) ──
             c.starterPantry.Add(new IngredientCost { ingredientId = "herbs", count = 4 });
             c.starterPantry.Add(new IngredientCost { ingredientId = "wheat", count = 4 });

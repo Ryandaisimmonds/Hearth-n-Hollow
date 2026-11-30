@@ -248,6 +248,7 @@ namespace HearthHollow.Core
                 RouteMod mod = RouteMod.None;
                 if (rng.Chance(t.routeModChance)) mod = mods[rng.Range(0, mods.Length - 1)];
                 if (h.campEvent == CampEvent.Storm) mod = RouteMod.Dangerous;   // storm: every route is Dangerous
+                if (p != null && (p.bossesBeaten == null || p.bossesBeaten.Count == 0)) mod = RouteMod.None;   // ticket 15: no twists before your first boss
                 h.routeOffers.Add(new RouteOffer { routeId = c.routes[i].id, mod = mod });
             }
             return h;
@@ -306,7 +307,7 @@ namespace HearthHollow.Core
                 var kept = new List<ItemStack>();
                 foreach (var g in s.goods)
                 {
-                    int keep = (int)Math.Floor(g.count * Math.Max(0f, Math.Min(1f, t.deathKeepFraction)));
+                    int keep = (int)Math.Round(g.count * Math.Max(0f, Math.Min(1f, t.deathKeepFraction)), MidpointRounding.AwayFromZero);   // ticket 16: rounded, so a stack of 2-3 keeps one (floor kept nothing)
                     if (g.count - keep > 0) s.lost.Add(new ItemStack { ingredientId = g.ingredientId, count = g.count - keep, grade = g.grade });
                     if (keep > 0) kept.Add(new ItemStack { ingredientId = g.ingredientId, count = keep, grade = g.grade });
                 }

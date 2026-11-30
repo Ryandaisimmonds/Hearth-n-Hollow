@@ -39,7 +39,7 @@ namespace HearthHollow.UI
             var body = UIKit.E("routes__body");
 
             // ───── the board ─────
-            var board = Panel("map", "🗺️", "Choose your route", "Story chapters follow the Ember Path. Side paths hold the key items it needs.", "panel--board");
+            var board = Panel("map", "🗺️", "Choose your route", Features.EmberPath ? "Story chapters follow the Ember Path. Side paths hold the key items it needs." : "Old Wren will point you to new paths as you go.", "panel--board");
             var story = UIKit.E("story-banner");
             _objective = UIKit.L("", "story-banner__objective");
             story.Add(_objective);
@@ -122,10 +122,10 @@ namespace HearthHollow.UI
         void RefreshStory()
         {
             var p = S.Profile;
-            _objective.text = "📖 " + Routes.Objective(C, p);
-            _objective.tooltip = (C.storyTitle ?? "") + "\n" + (C.storyPrologue ?? "");
+            _objective.text = "📖 " + (Features.EmberPath ? Routes.Objective(C, p) : S.Story.Objective);   // ticket 23: the slice follows Wren's thread
+            _objective.tooltip = Features.EmberPath ? (C.storyTitle ?? "") + "\n" + (C.storyPrologue ?? "") : null;
             _keys.Clear();
-            if (C.keyItems == null || C.keyItems.Count == 0) return;
+            if (!Features.EmberPath || C.keyItems == null || C.keyItems.Count == 0) return;   // no key items in the slice
             _keys.Add(UIKit.L("Key items", "story-banner__keys-label"));
             foreach (var k in C.keyItems)
             {
@@ -144,7 +144,7 @@ namespace HearthHollow.UI
             _board.Clear();
             var p = S.Profile;
 
-            _board.Add(SectionHead("📖 " + (string.IsNullOrEmpty(C.storyTitle) ? "The story" : C.storyTitle) + " — the Ember Path"));
+            _board.Add(SectionHead(Features.EmberPath ? "📖 " + (string.IsNullOrEmpty(C.storyTitle) ? "The story" : C.storyTitle) + " — the Ember Path" : "🗺️ The Hollow"));
             var story = UIKit.E("route-board");
             foreach (var r in Routes.Chapters(C)) if (Slice.ShowsRoute(r.id)) story.Add(Discovered(r) ? RouteCard(r) : HiddenCard(r));
             _board.Add(story);
@@ -197,7 +197,7 @@ namespace HearthHollow.UI
             var names = UIKit.E("route-big__names");
             names.Add(UIKit.L(r.name, "route-big__name"));
             string kind = r.kind == RouteKind.Hunt ? "Hunt · more monsters, more coin" : "Trail · more gathering spots";
-            names.Add(UIKit.L((r.chapter > 0 ? "Chapter " + r.chapter + " · " : "") + kind, "route-big__kind"));
+            names.Add(UIKit.L((r.chapter > 0 && Features.EmberPath ? "Chapter " + r.chapter + " · " : "") + kind, "route-big__kind"));
             top.Add(names);
             if (cleared) top.Add(UIKit.L("✓ cleared", "route-big__cleared"));
             card.Add(top);

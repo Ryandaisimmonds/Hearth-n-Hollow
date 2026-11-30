@@ -346,7 +346,9 @@ namespace HearthHollow.Core
             Run.storm = storm;
             Run.harvestMoon = Hearth.campEvent == CampEvent.HarvestMoon;
             Emit(Meals.PackForRun(Content, Run));   // the tray is eaten at camp: buffs last the whole run
-            // Profile.tray is kept until the run ends, so quitting mid-run doesn't lose packed meals.
+            // ticket 06 (playtest 30 Nov): the tray is eaten here, so it leaves the profile now. It used to stay until the
+            // run ended, and a quit or crash mid-run gave the same meals back for free (and dodged a fall's losses).
+            Profile.packed.Clear(); Profile.tray.Clear();
             Profile.runsStarted++;
             Recompute();
             Run.hp = Stats.maxHp;
@@ -461,7 +463,7 @@ namespace HearthHollow.Core
         {
             Run.outcome = outcome;
             Recompute();  // stats including meals (xpMult) for settlement
-            Profile.packed.Clear(); Profile.tray.Clear();   // the tray was eaten at set-out (kept until now so quitting mid-run keeps it)
+            Profile.packed.Clear(); Profile.tray.Clear();   // the tray was eaten at set-out (already cleared there; kept for safety)
             var joinedBefore = JoinedNow();
             LastSummary = Economy.SettleRun(Content, Profile, Run, Stats);
             AnnounceJoins(joinedBefore);   // story: a class may have joined your camp

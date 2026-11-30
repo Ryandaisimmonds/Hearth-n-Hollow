@@ -277,7 +277,7 @@ namespace HearthHollow.UI
             }
             rowA.Add(UIKit.E("meal-filters__gap"));
             rowA.Add(UIKit.L("Show", "meal-filters__label"));
-            rowA.Add(Chip("✅ Can cook now", _fCanCook, () => _fCanCook = !_fCanCook, "Only meals you have the ingredients for"));
+            rowA.Add(Chip("Can cook now", _fCanCook, () => _fCanCook = !_fCanCook, "Only meals you have the ingredients for"));   // ticket 25: no ✅ (it read as ticked)
             _filters.Add(rowA);
 
             var rowB = UIKit.E("meal-filters__row");

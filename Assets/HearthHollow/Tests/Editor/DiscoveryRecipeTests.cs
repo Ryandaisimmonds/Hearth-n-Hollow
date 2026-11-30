@@ -35,7 +35,7 @@ namespace HearthHollow.Tests
             if (Features.AllIngredients) Assert.Ignore("slice off");
             var p = Economy.NewProfile(_c);
             Economy.AddToPantry(p, Ids.Ingredient.Wheat, 1);
-            Assert.IsFalse(Routes.RecipeKnown(_c, p, _c.Recipe(Ids.Recipe.MarshButty)), "salt isn't in the slice");
+            Assert.IsFalse(Routes.RecipeKnown(_c, p, _c.Recipe(Ids.Recipe.TruffleRisotto)), "truffle isn't in the slice");   // (salt is since playtest ticket 10)
             Assert.IsTrue(Routes.RecipeKnown(_c, p, _c.Recipe(Ids.Recipe.HerbButty)));
         }
     }

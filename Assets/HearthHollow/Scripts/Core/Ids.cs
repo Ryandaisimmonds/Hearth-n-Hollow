@@ -48,6 +48,7 @@ namespace HearthHollow.Core
         {
             public const string WrenFireHint = "wren_fire_hint";   // Wren told you the Alpha is weak to Fire: Chili Ridge shows
             public const string WrenFrost = "wren_frost";          // Wren told you the way to Frost Hollow
+            public const string WrenFinale = "wren_finale";        // playtest ticket 29: Wren's word after the Alpha (the slice's ending)
         }
     }
 }

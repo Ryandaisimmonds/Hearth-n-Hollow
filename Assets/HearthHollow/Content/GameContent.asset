@@ -33,7 +33,7 @@ MonoBehaviour:
       monsterAtkBase: 2
       monsterAtkPerDiff: 2
       killCoinBase: 8
-      killCoinPerDiff: 4
+      killCoinPerDiff: 2
       killXpBase: 8
       killXpPerDiff: 2
       eliteRewardMult: 2
@@ -79,7 +79,7 @@ MonoBehaviour:
       enemiesPerRoomMin: 2
       enemiesPerRoomMax: 3
       dungeonEliteChance: 0.15
-      bossHpMult: 2.5
+      bossHpMult: 6
       bossAtkMult: 1.2
       bossRewardMult: 2
       dungeonKillCoinMult: 0.25
@@ -110,8 +110,8 @@ MonoBehaviour:
       trinketBossDrop: 0.15
       trinketEliteDrop: 0.03
       merchantTrinketChance: 0.4
-      gradeMultUncommon: 1.5
-      gradeMultRare: 2
+      gradeMultUncommon: 1.25
+      gradeMultRare: 1.5
       breadAttack: 1
       baseBbqAttack: 2
       baseBbqHp: 3
@@ -622,7 +622,7 @@ MonoBehaviour:
       description: A thick stew with Starmoss from deep in the Meadow.
       counters: 0
       rarity: 0
-      stationLevel: 1
+      stationLevel: 3
       always: 0
       tier: 2
       upgradeOf: herb_stew
@@ -779,7 +779,7 @@ MonoBehaviour:
       description: Baked in a salt shell on the coals. Sharpens the senses.
       counters: 0
       rarity: 0
-      stationLevel: 1
+      stationLevel: 2
       always: 0
       tier: 1
       upgradeOf: 
@@ -827,7 +827,7 @@ MonoBehaviour:
       description: Mushroom skewers glazed with wild honeycomb.
       counters: 0
       rarity: 0
-      stationLevel: 1
+      stationLevel: 3
       always: 0
       tier: 2
       upgradeOf: mushroom_skewer
@@ -1001,7 +1001,7 @@ MonoBehaviour:
       description: A herb butty on golden-wheat bread.
       counters: 0
       rarity: 0
-      stationLevel: 1
+      stationLevel: 4
       always: 0
       tier: 2
       upgradeOf: herb_butty
@@ -1104,7 +1104,7 @@ MonoBehaviour:
         count: 1
       - ingredientId: frost_berry
         count: 2
-      - ingredientId: fire_honey
+      - ingredientId: wild_honeycomb
         count: 1
       buffs:
       - stat: 6
@@ -1482,6 +1482,7 @@ MonoBehaviour:
       - berries
       materialIds:
       - timber
+      - fieldstone
       chapter: 1
       requiredKeyItem: 
       rewardKeyItem: 
@@ -1491,7 +1492,7 @@ MonoBehaviour:
       hazardPct: 0
       mutators: 
       storyIntro: Sunlit grass and sleepy slimes. Three floors down, something big and bristly snores.
-      storyOutro: Your bag smells of fresh herbs. From the hill you can see the bramble woods. The Ember Path runs right through them.
+      storyOutro: Your bag smells of fresh herbs. From the hill you can see the bramble woods. Old Wren will want to hear about that Sow.
     - id: berry
       name: Berry Hunt
       emoji: "\U0001FAD0"
@@ -1637,6 +1638,9 @@ MonoBehaviour:
       bossIds: []
       floorMonsters: []
       floorDrops:
+      - ingredientId: salt
+        minFloor: 1
+        weight: 0.7
       - ingredientId: mint
         minFloor: 2
         weight: 0.5
@@ -1648,6 +1652,7 @@ MonoBehaviour:
       - wheat
       materialIds:
       - ember_coal
+      - clay
       chapter: 0
       requiredKeyItem: 
       rewardKeyItem: 
@@ -1657,7 +1662,7 @@ MonoBehaviour:
       hazardPct: 0
       mutators: 
       storyIntro: 'Red hills where chilies grow wild. Not much lives up here: a good place to gather. Two floors, and an exit at the top.'
-      storyOutro: 'The ridge ends at a gate of black iron: the Ember Gate, locked tight. Wren remembers that the Wardens of the Old Watchtower kept its key.'
+      storyOutro: Your bag is full of chilies and crusted salt. Wren will know what to do with them.
     - id: ember
       name: Ember Hunt
       emoji: "\U0001F525"
@@ -2159,14 +2164,13 @@ MonoBehaviour:
       description: Past the Hollow, where the cold never lifts. The Hoarfrost Alpha prowls at the bottom.
       baseDifficulty: 3
       gatherChance: 0.25
-      coinMult: 1.3
+      coinMult: 1.1
       clearReward: 60
       clearXp: 90
       unlockedByRouteId: 
       monsterIds:
       - wolf
       - crab
-      - bat
       floors: 3
       bossEvery: 0
       noBoss: 0
@@ -2203,7 +2207,7 @@ MonoBehaviour:
       hazardPct: 0.016
       mutators: 
       storyIntro: Bitter cold, three floors deep. The Hoarfrost Alpha prowls at the bottom, and it can't abide fire.
-      storyOutro: You made it out of Frost Hollow with frostberries to spare. Try them in a crumble.
+      storyOutro: You made it out of Frost Hollow with frostberries to spare. Try them on toast with a little honey.
     - id: nowhere
       name: ???
       emoji: "\U0001F300"
@@ -3540,7 +3544,7 @@ MonoBehaviour:
     - id: c_ult
       name: Grand Feast
       emoji: "\U0001F372"
-      description: 'Bang the big pot: a ring of fire blasts and slows everything around you (Fire), you heal 30, and a great cookfire burns for 8 s, healing you while you stand in its light.'
+      description: 'Bang the big pot: a ring of fire blasts and slows everything around you (Fire), you heal 10, and a great cookfire burns for 8 s, healing you a little while you stand in its light.'
       owner: 2
       anyClass: 0
       slot: 3
@@ -3550,7 +3554,7 @@ MonoBehaviour:
       range: 1
       radius: 3.2
       duration: 8
-      value: 30
+      value: 10
       hitType: 3
       hitType2: 3
       element: 1
@@ -5262,7 +5266,7 @@ MonoBehaviour:
       maxRank: 1
       cost: 1
       requires: e_bellows
-    contentVersion: 46
+    contentVersion: 47
     keyItems:
     - id: glow_lantern
       name: Firefly Lantern

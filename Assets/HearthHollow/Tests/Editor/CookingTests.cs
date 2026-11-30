@@ -25,10 +25,10 @@ namespace HearthHollow.Tests
         }
 
         [Test]
-        public void Quality_IsABigDeal()   // ticket 44: Fine ×1.5, Prime ×2
+        public void Quality_IsABigDeal()   // ticket 44: Fine ×1.5, Prime ×2; playtest ticket 14: ×1.25 / ×1.5
         {
-            Assert.AreEqual(1.5f, Cooking.GradeMult(_c.tuning, 1), 0.0001f);
-            Assert.AreEqual(2f, Cooking.GradeMult(_c.tuning, 2), 0.0001f);
+            Assert.AreEqual(1.25f, Cooking.GradeMult(_c.tuning, 1), 0.0001f);
+            Assert.AreEqual(1.5f, Cooking.GradeMult(_c.tuning, 2), 0.0001f);
         }
 
         [Test]

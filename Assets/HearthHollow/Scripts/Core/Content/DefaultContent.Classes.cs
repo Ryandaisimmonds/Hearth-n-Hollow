@@ -1045,7 +1045,7 @@ namespace HearthHollow.Core
                 id = "c_ult",
                 name = "Grand Feast",
                 emoji = "🍲",
-                description = "Bang the big pot: a ring of fire blasts and slows everything around you (Fire), you heal 30, and a great cookfire burns for 8 s, healing you while you stand in its light.",
+                description = "Bang the big pot: a ring of fire blasts and slows everything around you (Fire), you heal 10, and a great cookfire burns for 8 s, healing you a little while you stand in its light.",
                 owner = ClassId.Cook,
                 slot = MoveSlot.Ultimate,
                 kind = MoveKind.GrandFeast,
@@ -1053,7 +1053,7 @@ namespace HearthHollow.Core
                 cooldown = 22.5f,
                 radius = 3.2f,
                 duration = 8f,
-                value = 30f,
+                value = 10f,   // ticket 03: was 30 (a near-full heal every room)
                 hitType = HitType.Fire,
                 hitType2 = HitType.Fire,
                 element = Element.Fire,

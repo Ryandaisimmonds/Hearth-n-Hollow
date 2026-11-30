@@ -55,6 +55,9 @@ namespace HearthHollow.EditorTools
             float power = atk != null && atk.power > 0f ? atk.power : 1f;
             int floors = DungeonRules.Floors(c, routeId);
             float mitig = Routes.Mitigation(c, eaten, route != null ? route.hazard : Hazard.None);
+            // playtest 30 Nov (ticket 05): the Cook's skill and ultimate fight too. The ultimate is learned by beating the
+            // Bramble Sow, so Meadow Hollow runs without it.
+            var kit = new Kit { skill = c.Move("c_snack"), ult = routeId != Ids.Area.Meadow ? c.Move("c_ult") : null };
 
             var res = new AreaResult { area = route != null ? route.name : routeId, tray = tray.name, floors = floors, diedOnFloor = new int[floors + 1], hpLeftPct = new float[floors + 1] };
             var reached = new int[floors + 1];
@@ -63,6 +66,7 @@ namespace HearthHollow.EditorTools
             for (int trial = 0; trial < Trials; trial++)
             {
                 float hp = st.maxHp, time = 0f; bool dead = false;
+                kit.ultT = 0f;   // ready at the start of every run
                 for (int floor = 1; floor <= floors && !dead; floor++)
                 {
                     var run = new RunState { routeId = routeId, floor = floor, floorsTotal = floors, dungeon = true, infusions = infusions };
@@ -82,15 +86,17 @@ namespace HearthHollow.EditorTools
                             if (rng.NextDouble() < c.tuning.dungeonEliteChance) { foes.Add(DungeonRules.Enemy(c, run, Pick(pool, rng), true, false)); n--; }
                             for (int i = 0; i < n; i++) foes.Add(DungeonRules.Enemy(c, run, Pick(pool, rng), false, false));
                         }
-                        dead = Fight(c, st, mods, infusions, guards, power, swing, foes, ref hp, ref time, rng);
+                        float before = time;
+                        dead = Fight(c, st, mods, infusions, guards, power, swing, foes, ref hp, ref time, rng, kit);
                         if (!dead) hp = Math.Min(st.maxHp, hp + Math.Max(1f, st.maxHp * c.tuning.roomClearHealPct));   // a cleared room heals a little
-                        // the Cold / Poison drain while you walk the floor (a tick every hazardTickSeconds)
-                        if (!dead && route != null && route.hazard != Hazard.None && route.hazardPct > 0f)
+                        // the Cold / Poison drain over the fight and the walk to the next room (a tick every hazardTickSeconds).
+                        // Like the game: +25% a floor down, and it never takes your last HP.
+                        if (!dead && route != null && Routes.HazardActive(route))
                         {
                             float walk = 6f;
-                            hp -= st.maxHp * route.hazardPct * (1f - mitig) * (walk / Math.Max(0.5f, c.tuning.hazardTickSeconds));
-                            time += walk;
-                            if (hp <= 0f) dead = true;
+                            time += walk; kit.ultT -= walk;
+                            float bite = st.maxHp * route.hazardPct * (1f - mitig) * (1f + 0.25f * (floor - 1));
+                            hp = Math.Max(Math.Min(hp, 1f), hp - bite * ((time - before) / Math.Max(0.5f, c.tuning.hazardTickSeconds)));
                         }
                     }
                     if (dead) { res.diedOnFloor[floor]++; deaths++; }
@@ -104,14 +110,21 @@ namespace HearthHollow.EditorTools
             return res;
         }
 
+        static void HitFirst(List<float> hpLeft, float dmg) { for (int i = 0; i < hpLeft.Count; i++) if (hpLeft[i] > 0f) { hpLeft[i] -= dmg; return; } }
+
         static string Pick(List<string> pool, Random rng) { return pool.Count > 0 ? pool[rng.Next(pool.Count)] : Ids.Monster.Slime; }
 
         /// One room: you whittle them down one at a time; up to MaxAttackers hit back. True if you fall.
+        /// The Cook's skill and ultimate (ticket 05): the ultimate's cooldown carries between rooms.
+        public class Kit { public MoveData skill, ult; public float skillT, ultT; }
+        const float UltRefundPerSecond = 1.5f;   // hits take time off the ultimate (about 3 landed hits a second × 0.5 s)
+
         static bool Fight(GameContent c, PlayerStats st, CombatMods mods, List<Element> infusions, List<Element> guards,
-                          float power, float swing, List<EnemyStats> foes, ref float hp, ref float time, Random rng)
+                          float power, float swing, List<EnemyStats> foes, ref float hp, ref float time, Random rng, Kit kit)
         {
             var hpLeft = new List<float>(); foreach (var f in foes) hpLeft.Add(f.maxHp);
             float dt = 0.1f, swingT = 0f, regenT = 0f;
+            kit.skillT = 0f;
             var atkT = new float[foes.Count];
             for (int i = 0; i < foes.Count; i++) atkT[i] = (float)rng.NextDouble() * 1.2f;
             while (true)
@@ -142,6 +155,15 @@ namespace HearthHollow.EditorTools
                             if (hpLeft[i] <= 0f && mods.healOnKill > 0) hp = Math.Min(st.maxHp, hp + mods.healOnKill);
                         }
                     }
+                }
+                // the skill (one target) and the ultimate (everything, plus its heal and half its cookfire)
+                kit.skillT -= dt; kit.ultT -= dt * (1f + UltRefundPerSecond);
+                if (kit.skill != null && kit.skillT <= 0f) { kit.skillT = kit.skill.cooldown; HitFirst(hpLeft, st.damage * kit.skill.power * SwingsLanded); }
+                if (kit.ult != null && kit.ultT <= 0f)
+                {
+                    kit.ultT = kit.ult.cooldown;
+                    for (int i = 0; i < hpLeft.Count; i++) if (hpLeft[i] > 0f) hpLeft[i] -= st.damage * kit.ult.power;
+                    hp = Math.Min(st.maxHp, hp + kit.ult.value + 0.5f * 16f);
                 }
                 // meals that heal over time
                 if (mods.regen > 0f) { regenT += dt; if (regenT >= 10f) { regenT -= 10f; hp = Math.Min(st.maxHp, hp + mods.regen); } }
@@ -188,7 +210,7 @@ namespace HearthHollow.EditorTools
             sb.AppendLine();
             sb.AppendLine("Generated by **Hearth & Hollow > Write Balance Report** from the game's real numbers: content v" + c.contentVersion + ". Re-run it after any tuning change.");
             sb.AppendLine();
-            sb.AppendLine("**Assumptions** (a real fight decides these by skill): " + (int)(SwingsLanded * 100) + "% of your swings land, an average swing hits " + Cleave + " enemies, " + (int)(MonsterHitsLanded * 100) + "% of monster attacks reach you, at most " + MaxAttackers + " monsters on you at once, " + (int)(FightRoomShare * 100) + "% of rooms are fights, " + Trials + " runs per row. The Cook with starting gear.");
+            sb.AppendLine("**Assumptions** (a real fight decides these by skill): " + (int)(SwingsLanded * 100) + "% of your swings land, an average swing hits " + Cleave + " enemies, " + (int)(MonsterHitsLanded * 100) + "% of monster attacks reach you, at most " + MaxAttackers + " monsters on you at once, " + (int)(FightRoomShare * 100) + "% of rooms are fights, " + Trials + " runs per row. The Cook with starting gear, Skewer Toss, and (after Meadow Hollow) Grand Feast. Not modelled: dodging, stagger, knockback.");
             sb.AppendLine();
             sb.AppendLine("**Trays:** Hungry = no meals. Plain / Fine / Prime = Herb Stew + Mushroom Skewer + Herb Butty at that quality. Fine + 🔥 Fire = the Fine tray with a chili on the skewer.");
             sb.AppendLine();

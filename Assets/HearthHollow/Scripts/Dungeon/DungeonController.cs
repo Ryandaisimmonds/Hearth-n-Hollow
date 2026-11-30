@@ -99,7 +99,7 @@ namespace HearthHollow.Dungeon
             else if (_carrySeed != run.dungeonSeed) _carryCd = null;
             if (_root != null) DestroyFloor();
             Hud = new DungeonHudState { Active = true };
-            _regenRate = -1f; _regenAcc = 0f; _calmHealT = 0f;   // re-read meal Regen each floor
+            _regenRate = -1f; _regenAcc = 0f;   // re-read meal Regen each floor
             _builtKey = key;
 
             var C = Session.Content;
@@ -239,11 +239,11 @@ namespace HearthHollow.Dungeon
         bool OutOfFight { get { return _current != null && (!_current.HasEvent || _current.Cleared) && !_current.EventRunning; } }
 
         // ── meals that heal over time (Regen) ──
-        float _calmHealT, _regenAcc, _regenRate = -1f;
+        float _regenAcc, _regenRate = -1f;
         void SlowHealing(float dt)
         {
             var run = Session.Run; var st = Session.Stats;
-            if (run == null || st == null || Player == null || run.hp <= 0 || run.hp >= st.maxHp) { _calmHealT = 0f; return; }
+            if (run == null || st == null || Player == null || run.hp <= 0 || run.hp >= st.maxHp) return;
             if (_regenRate < 0f) { var m = Session.Mods; _regenRate = m != null ? m.regen : 0f; }
             // meals with Regen: always, fights included
             if (_regenRate > 0f)
@@ -360,7 +360,8 @@ namespace HearthHollow.Dungeon
             if (!GameplayActive) return;
             var it = Nearest(p, 1.4f);
             float ld = 99f; var floorItem = _loot != null ? _loot.Nearest(p.Feet, 1.2f, out ld) : null;
-            if (floorItem != null && (it == null || ld <= Vector2.Distance(p.Feet, it.transform.position)))
+            bool wayOut = it != null && (it.Kind == InteractKind.Exit || it.Kind == InteractKind.Ladder);   // ticket 22: the way out beats loot underfoot
+            if (floorItem != null && !wayOut && (it == null || ld <= Vector2.Distance(p.Feet, it.transform.position)))
             {
                 if (Session.DungeonPickUp(floorItem)) Hud.BagOpen = true;   // the bag's full: swap something out
                 return;
@@ -374,8 +375,7 @@ namespace HearthHollow.Dungeon
         public void AskLadder(Interactable ladder)
         {
             if (Session.DungeonDescend()) ladder.MarkUsed();   // a ladder only goes down — the way home is a portal or a boss's exit
-            return;
-            _ui.OpenLadderChoice(() => { if (Session.DungeonDescend()) ladder.MarkUsed(); }, () => Session.DungeonExit());
+            // (the old deeper-or-home choice, _ui.OpenLadderChoice, is unused since ticket 26; the overlay stays for tests)
         }
 
         /// A buried chest in reach in this room, or null.

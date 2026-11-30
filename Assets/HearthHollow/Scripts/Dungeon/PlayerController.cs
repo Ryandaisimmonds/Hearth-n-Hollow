@@ -261,6 +261,9 @@ namespace HearthHollow.Dungeon
 
         void LateUpdate() { if (_anim != null && _anim.Renderer != null) _anim.Renderer.sortingOrder = DungeonController.SortOrder(transform.position.y); }
 
+        /// Ticket 18: how much to darken your sprite so your own carried light doesn't blow it out (set by RoomLighting).
+        public float BodyDim = 1f;
+
         void UpdateTint()
         {
             var sr = _anim.Renderer;
@@ -268,6 +271,7 @@ namespace HearthHollow.Dungeon
             Color c = Color.white;
             if (_guardUntil > 0f) c = new Color(1f, 0.92f, 0.55f);
             else if (_furyUntil > 0f) c = new Color(1f, 0.7f, 0.6f);
+            c.r *= BodyDim; c.g *= BodyDim; c.b *= BodyDim;   // ticket 18: under your own light
             if (Time.time < _invulnUntil && !Dashing) c.a = (Mathf.FloorToInt(Time.time * 18f) % 2 == 0) ? 0.35f : 1f;
             if (Dashing) c.a = 0.6f;
             sr.color = c;
@@ -435,10 +439,16 @@ namespace HearthHollow.Dungeon
         }
 
         // ───────────────────────── ultimate (C / I) ─────────────────────────
+        float _hintAt;   // ticket 19: when the next "not ready" hint may show
+
         void TryUltimate()
         {
             if (_ult == null || _knockT > 0f) return;
-            if (_ultCd > 0f) { DungeonHud.Number(Body + Vector2.up * 0.8f, _ult.emoji + " " + Mathf.CeilToInt(_ultCd) + "s", "dnum--info"); return; }
+            if (_ultCd > 0f)
+            {
+                if (Time.unscaledTime > _hintAt) { _hintAt = Time.unscaledTime + 1f; DungeonHud.Number(Body + Vector2.up * 0.8f, _ult.emoji + " " + Mathf.CeilToInt(_ultCd) + "s", "dnum--info"); }   // ticket 19: once a second, not every press
+                return;
+            }
             if (!UseSkill(_ult)) return;
             _ultCd = _ult.cooldown;
             DungeonHud.Number(Body + Vector2.up * 1.2f, _ult.emoji + " " + _ult.name + "!", "dnum--crit");
@@ -509,8 +519,12 @@ namespace HearthHollow.Dungeon
         {
             if (m == null)
             {
-                if (key == "L")
-                    DungeonHud.Number(Body + Vector2.up * 0.8f, "No second skill equipped", "dnum--info");
+                if (key == "L" && Time.unscaledTime > _hintAt)   // ticket 19/20: throttled, and it says how to unlock one
+                {
+                    _hintAt = Time.unscaledTime + 1.5f;
+                    string how = Progression.NextUnlockHint(S.Content, S.Profile, S.Run != null ? S.Run.classId : S.Profile.selectedClass, MoveSlot.Skill);
+                    DungeonHud.Number(Body + Vector2.up * 0.8f, how != null ? "🔒 " + how : "No second skill equipped (training yard)", "dnum--info");
+                }
                 return;
             }
             if (cd > 0f) return;

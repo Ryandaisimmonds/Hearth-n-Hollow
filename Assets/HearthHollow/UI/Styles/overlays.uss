@@ -96,7 +96,7 @@
 .summary__title--sub { font-size: 18px; }
 .summary__box > .muted { -unity-text-align: middle-center; }
 .summary__body { margin-top: 10px; }
-.summary__section { margin-top: 6px; }
+.summary__section { margin-top: 6px; flex-shrink: 0; }   /* playtest ticket 26: sections squashed, so goods chips overlapped the unlocks */
 .summary__line { flex-direction: row; justify-content: space-between; padding: 2px 0; }
 .summary__line-label { color: var(--hh-sage-light); }
 .summary__line-value { -unity-font-style: bold; }

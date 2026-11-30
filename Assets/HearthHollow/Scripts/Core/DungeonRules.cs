@@ -15,6 +15,7 @@ namespace HearthHollow.Core
         public bool secondWindUsed;       // the Pocket Hearth has saved you this run
         public bool firstDive;            // the opening's first dive (no ladder, tougher monsters)
         public bool mustGoHome;           // you've just beaten your first boss ever: no going deeper this run
+        public float hazardCarry;         // ticket 04: the hazard's part-HP left over from earlier bites
     }
 
     /// Stats for one spawned enemy (difficulty-scaled, same formulas as the old turn-based fights).

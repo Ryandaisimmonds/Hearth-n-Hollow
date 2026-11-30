@@ -12,7 +12,7 @@ namespace HearthHollow.Core
     {
         /// The content version Create() builds. 45 = the collapsed baseline. A later design change adds a step to
         /// Upgrade() below and bumps this, so an edited GameContent.asset keeps its edits and gains the change.
-        public const int LatestContentVersion = 46;
+        public const int LatestContentVersion = 47;
         const int Baseline = 45;
 
         /// Every class starts on the same small base HP; meals carry a run (Design v2).
@@ -39,7 +39,8 @@ namespace HearthHollow.Core
             if (c == null || c.contentVersion >= LatestContentVersion) return false;
             if (c.contentVersion < Baseline) { CopyInto(Create(), c); return true; }
             if (c.contentVersion < 46) { MonsterFighting46(c); c.contentVersion = 46; }
-            // Future design changes go here, one step each: if (c.contentVersion < 47) { SomeChange47(c); c.contentVersion = 47; }
+            if (c.contentVersion < 47) { Playtest47(c); c.contentVersion = 47; }
+            // Future design changes go here, one step each: if (c.contentVersion < 48) { SomeChange48(c); c.contentVersion = 48; }
             return true;
         }
 
@@ -55,6 +56,37 @@ namespace HearthHollow.Core
                 m.cooldownMult = src.cooldownMult; m.projectileSpeed = src.projectileSpeed; m.hits = src.hits; m.healsAllies = src.healsAllies;
                 m.lightReaction = src.lightReaction; m.element = src.element; m.weakTo = new List<Element>(src.weakTo); m.resists = new List<Element>(src.resists);
                 m.circles = src.circles; m.swoops = src.swoops; m.splits = src.splits;
+            }
+        }
+
+        /// 47 (playtest 30 Nov 2026, .scratch/playtest-2026-11-30): boss HP, coins, meal quality, Grand Feast, the slice's
+        /// materials and salt, station levels for the slice's dishes, Frost Hollow's monsters and the areas' closing lines.
+        static void Playtest47(GameContent c)
+        {
+            var d = Create();
+            c.tuning.bossHpMult = d.tuning.bossHpMult;
+            c.tuning.killCoinPerDiff = d.tuning.killCoinPerDiff;
+            c.tuning.gradeMultUncommon = d.tuning.gradeMultUncommon;
+            c.tuning.gradeMultRare = d.tuning.gradeMultRare;
+            foreach (var id in new[] { "c_ult" })
+            {
+                var m = c.moves.Find(x => x.id == id); var src = d.moves.Find(x => x.id == id);
+                if (m != null && src != null) { m.value = src.value; m.description = src.description; }
+            }
+            foreach (var id in new[] { "herb_stew_2", "mushroom_skewer_2", "grilled_fish", "herb_butty_2", "frostberry_toast" })
+            {
+                var r = c.Recipe(id); var src = d.Recipe(id);
+                if (r != null && src != null) { r.stationLevel = src.stationLevel; r.ingredients = new List<IngredientCost>(src.ingredients); }
+            }
+            foreach (var id in new[] { Ids.Area.Meadow, Ids.Area.Chili, Ids.Area.FrostHollow })
+            {
+                var r = c.Route(id); var src = d.Route(id);
+                if (r == null || src == null) continue;
+                r.materialIds = new List<string>(src.materialIds);
+                r.floorDrops = new List<FloorDrop>(src.floorDrops);
+                r.monsterIds = new List<string>(src.monsterIds);
+                r.coinMult = src.coinMult;
+                r.storyOutro = src.storyOutro;
             }
         }
 

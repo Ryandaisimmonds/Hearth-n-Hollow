@@ -75,6 +75,7 @@ namespace HearthHollow.Core
                 description = "A thick stew with Starmoss from deep in the Meadow.",
                 tier = 2,
                 upgradeOf = "herb_stew",
+                stationLevel = 3,   // playtest 30 Nov (ticket 09): a reason to upgrade the station
             });
             c.recipes.Add(new RecipeData
             {
@@ -166,6 +167,7 @@ namespace HearthHollow.Core
                 buffs = new List<StatMod> { new StatMod { stat = BuffStat.CritPct, value = 0.15f } },
                 tags = new List<string> { "smoky", "fish" },
                 description = "Baked in a salt shell on the coals. Sharpens the senses.",
+                stationLevel = 2,   // playtest 30 Nov (ticket 09): salt is in the slice now; this gives BBQ level 2 a dish
             });
             c.recipes.Add(new RecipeData
             {
@@ -199,6 +201,7 @@ namespace HearthHollow.Core
                 description = "Mushroom skewers glazed with wild honeycomb.",
                 tier = 2,
                 upgradeOf = "mushroom_skewer",
+                stationLevel = 3,   // playtest 30 Nov (ticket 09): a reason to upgrade the station
             });
             c.recipes.Add(new RecipeData
             {
@@ -323,6 +326,7 @@ namespace HearthHollow.Core
                 description = "A herb butty on golden-wheat bread.",
                 tier = 2,
                 upgradeOf = "herb_butty",
+                stationLevel = 4,   // playtest 30 Nov (ticket 09): a reason to upgrade the station
             });
             c.recipes.Add(new RecipeData
             {
@@ -396,7 +400,7 @@ namespace HearthHollow.Core
                 {
                     new IngredientCost { ingredientId = "wheat" },
                     new IngredientCost { ingredientId = "frost_berry", count = 2 },
-                    new IngredientCost { ingredientId = "fire_honey" },
+                    new IngredientCost { ingredientId = "wild_honeycomb" },   // ticket 10: fire honey isn't in the slice
                 },
                 buffs = new List<StatMod> { new StatMod { stat = BuffStat.CoinPct, value = 0.4f } },
                 tags = new List<string> { "sweet" },

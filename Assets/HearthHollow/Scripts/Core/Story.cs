@@ -81,7 +81,7 @@ namespace HearthHollow.Core
             {
                 if (_s.Phase != Phase.Hearth) return false;
                 var w = Step;
-                return w == WrenStep.Meet || w == WrenStep.AfterDive || w == WrenStep.RidgeBack || FireHintDue;
+                return w == WrenStep.Meet || w == WrenStep.AfterDive || w == WrenStep.RidgeBack || FireHintDue || FinaleDue;
             }
         }
 
@@ -164,6 +164,16 @@ namespace HearthHollow.Core
                     pages.Add("That Hoarfrost Alpha can't abide fire. Season a meal, and I'll tell you the way to Frost Hollow.");
                     SetStep(WrenStep.SeasonMeal);
                     break;
+                case WrenStep.Done:
+                    if (FinaleDue)   // ticket 29: the slice's ending, once
+                    {
+                        pages.Add("You did it. The Hoarfrost Alpha, gone! I heard it howl clear across the Hollow, and then nothing at all.");
+                        pages.Add("Look at the Hearth. It hasn't burned this bright since before the fog. Folk will see it from the valley road and come home.");
+                        pages.Add("That's the start of it, love, not the end. Keep cooking, keep exploring, and we'll build this town back up together. Thank you.");
+                        Routes.SetFlag(P, Ids.Flag.WrenFinale);
+                    }
+                    else pages.Add(Reminder());
+                    break;
                 default:
                     pages.Add(Reminder());
                     break;
@@ -171,6 +181,9 @@ namespace HearthHollow.Core
             _s.Touch(true);
             return pages;
         }
+
+        /// Ticket 29: the Alpha is down and Wren hasn't had her closing word yet (only while she guides you).
+        public bool FinaleDue { get { return Features.WrenGuides && Step == WrenStep.Done && !Routes.HasFlag(P, Ids.Flag.WrenFinale); } }
 
         string Reminder()
         {

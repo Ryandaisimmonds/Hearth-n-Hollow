@@ -48,7 +48,7 @@ namespace HearthHollow.Tests
             }
             CollectionAssert.DoesNotContain(_c.starterPantry.ConvertAll(x => x.ingredientId), Ids.Ingredient.Chili);
             Assert.AreEqual(Element.Fire, _c.Ingredient(Ids.Ingredient.Chili).infuse);
-            CollectionAssert.AreEqual(new[] { Ids.Ingredient.EmberCoal }, _c.Route(Ids.Area.Chili).materialIds);
+            CollectionAssert.AreEqual(new[] { Ids.Ingredient.EmberCoal, "clay" }, _c.Route(Ids.Area.Chili).materialIds);   // playtest ticket 08: clay for kitchen level 4
         }
 
         [Test]

@@ -156,10 +156,10 @@ namespace HearthHollow.Core
                 floorMonsters = new List<FloorMonster> { new FloorMonster { monsterId = "bat", minFloor = 2 } },
                 floorDrops = new List<FloorDrop> { new FloorDrop { ingredientId = "ginger", minFloor = 2 } },
                 gatherIngredientIds = new List<string> { "herbs", "wheat", "mushroom", "berries" },
-                materialIds = new List<string> { "timber" },
+                materialIds = new List<string> { "timber", "fieldstone" },   // ticket 08: kitchen level 3 needs fieldstone
                 chapter = 1,
                 storyIntro = "Sunlit grass and sleepy slimes. Three floors down, something big and bristly snores.",
-                storyOutro = "Your bag smells of fresh herbs. From the hill you can see the bramble woods. The Ember Path runs right through them.",
+                storyOutro = "Your bag smells of fresh herbs. From the hill you can see the bramble woods. Old Wren will want to hear about that Sow.",
             });
             c.routes.Add(new RouteData
             {
@@ -237,14 +237,14 @@ namespace HearthHollow.Core
                 floors = 2,
                 noBoss = true,
                 enemyMult = 0.6f,
-                floorDrops = new List<FloorDrop> { new FloorDrop { ingredientId = "mint", minFloor = 2, weight = 0.5f } },
+                floorDrops = new List<FloorDrop> { new FloorDrop { ingredientId = "salt", minFloor = 1, weight = 0.7f }, new FloorDrop { ingredientId = "mint", minFloor = 2, weight = 0.5f } },   // ticket 10: salt (monster drops) for fish dishes
                 requiredFlag = "wren_fire_hint",
                 lockHint = "Old Wren might know the way",
                 gatherIngredientIds = new List<string> { "chili", "garlic", "wheat" },
-                materialIds = new List<string> { "ember_coal" },
+                materialIds = new List<string> { "ember_coal", "clay" },   // ticket 08: kitchen level 4 needs clay
                 requiredKeyItem = "",
                 storyIntro = "Red hills where chilies grow wild. Not much lives up here: a good place to gather. Two floors, and an exit at the top.",
-                storyOutro = "The ridge ends at a gate of black iron: the Ember Gate, locked tight. Wren remembers that the Wardens of the Old Watchtower kept its key.",
+                storyOutro = "Your bag is full of chilies and crusted salt. Wren will know what to do with them.",
             });
             c.routes.Add(new RouteData
             {
@@ -506,11 +506,11 @@ namespace HearthHollow.Core
                 description = "Past the Hollow, where the cold never lifts. The Hoarfrost Alpha prowls at the bottom.",
                 baseDifficulty = 3,
                 gatherChance = 0.25f,
-                coinMult = 1.3f,
+                coinMult = 1.1f,   // ticket 11
                 clearReward = 60,
                 clearXp = 90,
                 unlockedByRouteId = "",
-                monsterIds = new List<string> { "wolf", "crab", "bat" },
+                monsterIds = new List<string> { "wolf", "crab" },   // ticket 13: fire bats resisted the Fire meal Wren sends you in with
                 floors = 3,
                 bossIds = new List<string> { "hoarfrost_alpha" },
                 floorMonsters = new List<FloorMonster> { new FloorMonster { monsterId = "shaman", minFloor = 2 } },
@@ -527,7 +527,7 @@ namespace HearthHollow.Core
                 hazard = Hazard.Cold,
                 hazardPct = 0.016f,
                 storyIntro = "Bitter cold, three floors deep. The Hoarfrost Alpha prowls at the bottom, and it can't abide fire.",
-                storyOutro = "You made it out of Frost Hollow with frostberries to spare. Try them in a crumble.",
+                storyOutro = "You made it out of Frost Hollow with frostberries to spare. Try them on toast with a little honey.",
             });
             c.routes.Add(new RouteData
             {

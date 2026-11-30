@@ -152,6 +152,7 @@ namespace HearthHollow.UI
             Art.Set(_eventIcon, Art.Icon(Art.EventIconId(ev), CampEventOverlay.Emoji(ev), "ico", "chip__icon"));
             _eventText.text = CampEventOverlay.ChipText(ev);
             _eventChip.tooltip = CampEventOverlay.Title(ev) + " — click to see today's event";
+            UIKit.Show(_eventChip, Features.CampEvents || ev != CampEvent.None);   // ticket 24: no "Quiet night" chip when camp events are off (the slice)
         }
 
         /// Town: this screen is one station's window over the town — just that page (no tabs, no class column, no Set out:

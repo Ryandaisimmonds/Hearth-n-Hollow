@@ -96,6 +96,7 @@ namespace HearthHollow.Dungeon
                 Session.Log("🔥 Your meals make your light " + string.Join(", ", parts.ToArray()));
             }
             _playerLight.pointLightInnerRadius = 0.3f;
+            if (player != null) player.BodyDim = Mathf.Clamp(1.25f / Mathf.Max(0.01f, _playerLight.intensity), 0.5f, 1f);   // ticket 18: the carried light sits on you and blew your sprite out to an orange blob
             _playerLight.falloffIntensity = Settings.carriedLightFalloff;   // reaches far, fades gradually
             LightSetup.CastShadows(_playerLight);   // pillars throw shadows away from you
             lgo.AddComponent<ShadowSafeLight>();   // never goes dark if its centre ends up inside a wall

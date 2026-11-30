@@ -303,6 +303,7 @@ namespace HearthHollow.UI
             _townHud.SetVisible(TownWorldVisible);
             _routes.SetVisible(home && !classSelect && routes);
             _dungeon.SetVisible(dungeon);
+            ToastLayer.EnableInClassList("hh-toasts--dungeon", dungeon);   // ticket 28: toasts sit below the dungeon HUD panel
             _summary.SetVisible(p == Phase.RunEnd && !Session.Story.FallEnding);   // the fall has no summary
             _rest.SetVisible(p == Phase.Rest);
             _gather.SetVisible(p == Phase.Gather);

@@ -5,7 +5,7 @@
 //     deeper (new, rarer ones), not from rolling a grade.
 //   • Quality (small): each cook rolls Plain / Fine / Prime (tuning.qualityFineChance / qualityPrimeChance, plus the
 //     station level's bonus and the minigame's nudge, ticket 11). Quality multiplies the meal's stats a little
-//     (tuning.gradeMultUncommon / gradeMultRare, ×1.1 / ×1.2).
+//     (tuning.gradeMultUncommon / gradeMultRare, ×1.25 / ×1.5 since the 30 Nov playtest).
 //   • Tier (big): a recipe can have a stronger version (RecipeData.tier 2, upgradeOf) that needs an ingredient
 //     only found deep in a dungeon.
 //   • The element slot (the old accelerator slot): one ingredient that either infuses (the run's attacks without
@@ -194,11 +194,14 @@ namespace HearthHollow.Core
         }
 
         /// Ticket 45: the bar decides the quality outright: gold = Prime, warm = Fine, anywhere else = Plain.
-        public static int CookGrade(GameContent c, Profile p, Station st, float marker)
+        public static int CookGrade(GameContent c, Profile p, Station st, float marker) { return CookGrade(c, p, st, marker, c.tuning.cookGameTarget); }
+
+        /// Ticket 14 (playtest 30 Nov): the gold zone moves each cook (CookOverlay picks the target), so Prime takes a read.
+        public static int CookGrade(GameContent c, Profile p, Station st, float marker, float target)
         {
             float perfect, good;
             CookZones(c, p, st, out perfect, out good);
-            float d = Math.Abs(marker - c.tuning.cookGameTarget);
+            float d = Math.Abs(marker - target);
             return d <= perfect * 0.5f ? 2 : d <= good * 0.5f ? 1 : 0;
         }
 

@@ -36,6 +36,8 @@ namespace HearthHollow.Dungeon
         float _stT;            // time left in the current state
         float _cd;             // attack cooldown
         float _ultChargeAt;    // when this enemy can next charge the player's ultimate
+        float _staggerGuardUntil;   // ticket 01: no new stagger before this time
+        public const float StaggerGuard = 0.9f;
         float _speedMult = 1f;
         Vector2 _lockDir;      // charge / dart direction
         int _hitsLeft;
@@ -254,7 +256,7 @@ namespace HearthHollow.Dungeon
         {
             _lockDir = dir; _st = St.Striking; _stT = 0.18f;
             Bite();
-            if (Data.hits > 1) Invoke("Bite", 0.2f);
+            if (Data.hits > 1) Invoke("Bite", T.hurtInvulnSeconds + 0.05f);   // ticket 07: after the player's hurt i-frames, so the second bite can land (at 0.2 s it never did)
         }
         /// A wolf circles while it waits its turn, each pack member at its own spot round you.
         internal Vector2 CircleVelocity(Vector2 to, float speed)
@@ -357,16 +359,24 @@ namespace HearthHollow.Dungeon
         }
 
         /// Simple steering: if the way ahead is blocked, try slipping round at ±50° / ±90°.
+        /// Ticket 21 (playtest 30 Nov): once it picks a side it keeps it for a while, and when the way round is shut
+        /// it follows the wall that way (it used to flip sides every frame and sit behind a long hedge).
+        float _avoidSide, _avoidUntil;
         Vector2 Avoid(Vector2 v)
         {
             if (v.sqrMagnitude < 0.0001f) return v;
             Vector2 d = v.normalized; float m = v.magnitude;
             if (!HitsWall(d, 0.6f)) return v;
-            float[] tries = { 50f, -50f, 90f, -90f };
-            foreach (float a in tries)
+            if (Time.time >= _avoidUntil || _avoidSide == 0f) _avoidSide = Random.value < 0.5f ? 1f : -1f;
+            float[] tries = { 50f, 90f, 130f };
+            for (int pass = 0; pass < 2; pass++)
             {
-                Vector2 t = Quaternion.Euler(0, 0, a) * d;
-                if (!HitsWall(t, 0.6f)) return t * m;
+                foreach (float a in tries)
+                {
+                    Vector2 t = Quaternion.Euler(0, 0, a * _avoidSide) * d;
+                    if (!HitsWall(t, 0.6f)) { _avoidUntil = Time.time + 1.2f; return t * m; }
+                }
+                _avoidSide = -_avoidSide;   // that side's shut too: try the other
             }
             return Vector2.zero;
         }
@@ -416,8 +426,11 @@ namespace HearthHollow.Dungeon
             if (Hp <= 0 && Dummy) { Hp = Stats.maxHp; DungeonHud.Number(Body + Vector2.up * 0.9f, "Refilled", "dnum--info"); return; }
             if (Hp <= 0) { Die(); return; }
             if (Dummy) return;   // it rocks on its post instead of staggering
-            if (!Stats.boss && !Stats.elite && _st != St.Charging)
+            // ticket 01 (playtest 30 Nov): a monster that is winding up or striking takes the hit and finishes its attack, and
+            // after a stagger it shrugs off the next for StaggerGuard seconds, so holding attack can't stun-lock a room
+            if (!Stats.boss && !Stats.elite && _st != St.Charging && _st != St.Windup && _st != St.Striking && Time.time >= _staggerGuardUntil)
             {
+                _staggerGuardUntil = Time.time + StaggerGuard;
                 _st = St.Stagger; _stT = 0.16f;
                 if (_rb != null && knock > 0f) _rb.linearVelocity = knockDir.normalized * knock;
             }

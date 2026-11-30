@@ -52,14 +52,14 @@ namespace HearthHollow.Tests
         }
 
         [Test]
-        public void Quality_IsAOneAndAHalf_AndDoubler()
+        public void Quality_IsAOneAndAHalf_AndDoubler()   // playtest ticket 14: now ×1.25 / ×1.5
         {
-            Assert.AreEqual(1.5f, Cooking.GradeMult(_c.tuning, 1));
-            Assert.AreEqual(2f, Cooking.GradeMult(_c.tuning, 2));
+            Assert.AreEqual(1.25f, Cooking.GradeMult(_c.tuning, 1));
+            Assert.AreEqual(1.5f, Cooking.GradeMult(_c.tuning, 2));
             var plain = StatCalc.ComputeWith(_c, null, ClassId.Cook, Cooking.ToEaten(_c, new List<CookedMeal> { Meal(Ids.Recipe.HerbButty, 0) }));
             var prime = StatCalc.ComputeWith(_c, null, ClassId.Cook, Cooking.ToEaten(_c, new List<CookedMeal> { Meal(Ids.Recipe.HerbButty, 2) }));
             var none = StatCalc.ComputeWith(_c, null, ClassId.Cook, null);
-            Assert.AreEqual((plain.damage - none.damage) * 2f, prime.damage - none.damage, 0.01f, "quality scales the base too");
+            Assert.AreEqual((plain.damage - none.damage) * 1.5f, prime.damage - none.damage, 0.01f, "quality scales the base too");
         }
 
         [Test]

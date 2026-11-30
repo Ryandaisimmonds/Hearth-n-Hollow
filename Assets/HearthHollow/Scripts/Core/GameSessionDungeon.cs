@@ -137,7 +137,11 @@ namespace HearthHollow.Core
             float pct = r.hazardPct * (1f - DungeonHazardMitigation) * (1f + 0.25f * Math.Max(0, Run.floor - 1));   // deeper floors bite harder
             if (h == Hazard.Heat && standingStill) pct *= T.heatStillMult;
             if (pct <= 0f || Run.hp <= 1) return 0;
-            int dmg = Math.Max(1, (int)Math.Round(Stats.maxHp * pct));
+            // ticket 04: carry the fraction between bites, so a halved bite really is half (it used to round up to 1 HP every tick)
+            Run.hazardCarry += Stats.maxHp * pct;
+            int dmg = (int)Math.Floor(Run.hazardCarry);
+            if (dmg <= 0) return 0;
+            Run.hazardCarry -= dmg;
             dmg = Math.Min(dmg, Run.hp - 1);
             Run.hp -= dmg;
             DeathRecap.Note(Run, Routes.HazardEmoji(h) + " The " + Routes.HazardName(h).ToLowerInvariant(), dmg);

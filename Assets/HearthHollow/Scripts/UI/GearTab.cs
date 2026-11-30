@@ -24,9 +24,12 @@ namespace HearthHollow.UI
             shopA.Add(_gearTitle);
             _gear = UIKit.E("workshop__gear");
             shopA.Add(_gear);
-            shopA.Add(UIKit.L("🗝️ Key items", "subhead", "workshop__title"));
             _keyItems = UIKit.E("workshop__keys");
-            shopA.Add(_keyItems);
+            if (Features.EmberPath)   // ticket 23: the slice has no key items
+            {
+                shopA.Add(UIKit.L("🗝️ Key items", "subhead", "workshop__title"));
+                shopA.Add(_keyItems);
+            }
             _trinkets = UIKit.E("workshop__trinkets");
             shopB.Add(_trinkets);
         }

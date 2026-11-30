@@ -51,6 +51,8 @@ namespace HearthHollow.Core
         public static bool TownIsHome { get { return InSlice; } }
         /// A new game asks you to pick a class (otherwise you're the Cook and it opens with the fall).
         public static bool ClassSelect { get { return !InSlice; } }
+        /// The old Ember Path framing shows (chapters, key items, the Everflame); the slice uses Wren's thread instead (playtest ticket 23).
+        public static bool EmberPath { get { return !InSlice; } }
         /// A new game opens with the fall into a nameless dungeon.
         public static bool OpensWithFall { get { return InSlice; } }
         /// Old Wren's thread guides you: she comes over, gates setting out, and the town HUD shows her next step.
