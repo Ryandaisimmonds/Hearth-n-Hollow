@@ -277,7 +277,7 @@ namespace HearthHollow.Dungeon
         void Release(float dist, Vector2 dir)
         {
             if (Stats.boss) dir = _lockDir;   // a boss does what its marker showed (aimed when it wound up)
-            _cd = T.monsterAttackCooldown * Data.cooldownMult * Random.Range(0.85f, 1.2f);
+            _cd = T.monsterAttackCooldown * Data.cooldownMult * Random.Range(0.85f, 1.2f) * (_enraged ? EnrageCooldown : 1f);
             if (Data.lightReaction == LightReaction.Shy && Lit01 < 0.15f) _cd /= Mathf.Max(1f, _dc.Settings.shyBoldness);   // bolder in the dark
             _how.Release(dir);
         }
@@ -425,6 +425,7 @@ namespace HearthHollow.Dungeon
             if (multi) foreach (var e in infused) ElementMark(e, knockDir); else ElementMark(element, knockDir);
             if (Hp <= 0 && Dummy) { Hp = Stats.maxHp; DungeonHud.Number(Body + Vector2.up * 0.9f, "Refilled", "dnum--info"); return; }
             if (Hp <= 0) { Die(); return; }
+            if (Stats.boss && !_enraged && !string.IsNullOrEmpty(Data.enrageAdd) && Hp * 2 <= Stats.maxHp) Enrage();   // ticket 02: the second phase
             if (Dummy) return;   // it rocks on its post instead of staggering
             // ticket 01 (playtest 30 Nov): a monster that is winding up or striking takes the hit and finishes its attack, and
             // after a stagger it shrugs off the next for StaggerGuard seconds, so holding attack can't stun-lock a room
@@ -733,6 +734,30 @@ namespace HearthHollow.Dungeon
             DungeonFx.RingAt(Body, new Color(0.5f, 1f, 0.6f, 0.7f), 0.8f);
         }
 
+        // ── a boss's second phase (playtest ticket 02, Ryan's option A) ──
+        bool _enraged;
+        public bool Enraged { get { return _enraged; } }
+        public const float EnrageSpeed = 1.35f, EnrageCooldown = 0.7f;
+
+        /// At half HP: faster, attacks sooner, glows angry red, and calls in Data.enrageAdd ×enrageAddCount.
+        void Enrage()
+        {
+            _enraged = true;
+            _speedMult *= EnrageSpeed;
+            _dc.Shake(0.35f, 0.25f); GameLook.Punch(0.7f);
+            DungeonFx.RingAt(Body, new Color(1f, 0.25f, 0.15f, 0.9f), 3.5f, 0.6f);
+            DungeonFx.Flash(Body, new Color(1f, 0.3f, 0.2f), 7f, 2.5f, 0.6f);
+            DungeonHud.Number(Body + Vector2.up * (_anim.FigureHeight * 1.1f), "😡 " + DisplayName + " is enraged!", "dnum--crit");
+            HearthHollow.Runtime.GameAudio.Play("boss_kill", 0.6f, 0.1f);
+            if (_room == null) return;
+            for (int i = 0; i < Mathf.Max(0, Data.enrageAddCount); i++)
+            {
+                Vector2 at = _room.RandomFloorPoint(Player != null ? Player.Feet : Body, 3f);
+                var add = _dc.SpawnEnemy(_room, Data.enrageAdd, false, false, at);
+                if (add != null) _room.Adopt(add);
+            }
+        }
+
         void Die()
         {
             Dead = true;
@@ -772,7 +797,7 @@ namespace HearthHollow.Dungeon
         {
             var sr = _anim.Renderer;
             if (sr == null) return;
-            Color c = Stats.elite && !Stats.boss ? new Color(1f, 0.88f, 0.6f) : Color.white;
+            Color c = Stats.elite && !Stats.boss ? new Color(1f, 0.88f, 0.6f) : _enraged ? new Color(1f, 0.6f, 0.55f) : Color.white;
             if (_flashT > 0f) c = new Color(1f, 0.45f, 0.45f);
             else if (_stunT > 0f) c = new Color(0.75f, 0.8f, 1f);
             else if (_rootT > 0f) c = new Color(0.7f, 1f, 0.7f);

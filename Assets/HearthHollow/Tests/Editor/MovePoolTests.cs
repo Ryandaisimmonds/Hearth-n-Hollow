@@ -15,9 +15,8 @@ namespace HearthHollow.Tests
         [Test]
         public void Pool_IsTheConfirmedKit()
         {
-            string[] pool = { "c_ladle", "c_snack", "c_pepper", "c_hotpot", "c_picnic", "c_slide", "c_ult", "c_ult2" };
+            string[] pool = { "c_ladle", "c_snack", "c_pepper", "c_hotpot", "c_picnic", "c_slide", "c_ult", "c_ult2", "c_skewer", "c_pan", "c_pin" };   // the last three back in (Ryan, 30 Nov, playtest ticket 30)
             foreach (var id in pool) Assert.IsTrue(Progression.InPool(_c, ClassId.Cook, _c.Move(id)), id);
-            foreach (var id in new[] { "c_skewer", "c_pan", "c_pin" }) Assert.IsFalse(Progression.InPool(_c, ClassId.Cook, _c.Move(id)), id + " left the pool");
             Assert.AreEqual(MoveSlot.Ultimate, _c.Move("c_ult2").slot);
         }
 

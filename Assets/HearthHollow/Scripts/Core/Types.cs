@@ -267,6 +267,8 @@ namespace HearthHollow.Core
         public bool circles;   // circles you with its pack, taking turns to dart in (wolves)
         public bool swoops;    // swoops in an arc instead of a straight dart (bats)
         public bool splits;    // splits into two little ones worth nothing when it dies (slimes)
+        // ── a boss's second phase (playtest ticket 02): at half HP it enrages (faster, attacks sooner) and calls these in ──
+        public string enrageAdd; public int enrageAddCount;
     }
 
     [Serializable] public class RouteData

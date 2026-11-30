@@ -1126,7 +1126,7 @@ namespace HearthHollow.Core
                 lightIntensity = 2.6f,
                 aimAssist = 0f,
             });
-            // ── moveUnlocks (8) ──
+            // ── moveUnlocks (11) ──
             c.moveUnlocks.Add(new MoveUnlock { moveId = "c_ladle" });
             c.moveUnlocks.Add(new MoveUnlock { moveId = "c_snack" });
             c.moveUnlocks.Add(new MoveUnlock { moveId = "c_slide", kind = UnlockKind.ReachFloor, routeId = "meadow", floor = 2, learnAt = "kitchen" });
@@ -1135,6 +1135,10 @@ namespace HearthHollow.Core
             c.moveUnlocks.Add(new MoveUnlock { moveId = "c_hotpot", kind = UnlockKind.ReachFloor, routeId = "frosthollow", floor = 2, learnAt = "kitchen" });
             c.moveUnlocks.Add(new MoveUnlock { moveId = "c_picnic", kind = UnlockKind.ReachFloor, routeId = "chili", floor = 2, learnAt = "kitchen" });
             c.moveUnlocks.Add(new MoveUnlock { moveId = "c_ult2", kind = UnlockKind.BeatBoss, routeId = "frosthollow", floor = 3, learnAt = "yard" });
+            // ticket 30 (Ryan, 30 Nov: option A): the Cook's other attacks and the Rolling Pin unlock in the slice too
+            c.moveUnlocks.Add(new MoveUnlock { moveId = "c_skewer", kind = UnlockKind.ReachFloor, routeId = "chili", floor = 2, learnAt = "yard" });
+            c.moveUnlocks.Add(new MoveUnlock { moveId = "c_pan", kind = UnlockKind.ReachFloor, routeId = "frosthollow", floor = 2, learnAt = "yard" });
+            c.moveUnlocks.Add(new MoveUnlock { moveId = "c_pin", kind = UnlockKind.BeatBoss, routeId = "frosthollow", floor = 3, learnAt = "yard" });
             // ── skillNodes (105) ──
             c.skillNodes.Add(new SkillNodeData
             {

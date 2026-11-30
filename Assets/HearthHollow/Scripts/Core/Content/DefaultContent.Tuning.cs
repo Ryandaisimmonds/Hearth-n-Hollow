@@ -17,7 +17,9 @@ namespace HearthHollow.Core
             t.materialDropChance = 0.09f;
             t.materialDropPerFloor = 0.06f;
             // playtest 30 Nov 2026 (content 47)
-            t.bossHpMult = 6f;              // ticket 02: bosses fell in ~5 s (was 2.5)
+            t.bossHpMult = 4f;              // ticket 02: bosses fell in ~5 s (was 2.5; ×4 on the raised base below ≈ the ×6 tried first)
+            t.monsterHpBase = 13f;          // ticket 01 (Ryan, 30 Nov: option A): a Fine tray (12 dmg) needs two hits on Meadow floor 1 (was 6)
+            t.monsterHpPerDiff = 4.5f;      // (was 3)
             t.killCoinPerDiff = 2;          // ticket 11: deep kills paid ~3× a Meadow kill (was 4)
             t.gradeMultUncommon = 1.25f;    // ticket 14: quality is a nudge, tiers are the jump (was 1.5)
             t.gradeMultRare = 1.5f;         // (was 2)

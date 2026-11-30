@@ -94,5 +94,24 @@ namespace HearthHollow.Tests
             Assert.AreEqual(3, s.Story.Talk().Count);
             Assert.IsFalse(s.Story.TalkDue, "only once");
         }
+            [Test]
+        public void Ryans48_EveryCookMove_CanBeUnlocked_AndTheSowHasASecondPhase()
+        {
+            foreach (var m in _c.moves)
+                if (m.owner == ClassId.Cook && !m.anyClass) Assert.IsTrue(_c.moveUnlocks.Exists(u => u.moveId == m.id), m.id + " has no unlock");
+            var sow = _c.Monster(Ids.Monster.BrambleSow);
+            Assert.AreEqual(Ids.Monster.Boar, sow.enrageAdd);
+            Assert.AreEqual(2, sow.enrageAddCount);
+        }
+
+        [Test]
+        public void Ryans48_AFineTray_NeedsTwoHits_OnMeadowFloorOne()
+        {
+            var p = Economy.NewProfile(_c);
+            var fine = new List<CookedMeal> { new CookedMeal { recipeId = Ids.Recipe.HerbStew, grade = 1 }, new CookedMeal { recipeId = Ids.Recipe.MushroomSkewer, grade = 1 }, new CookedMeal { recipeId = Ids.Recipe.HerbButty, grade = 1 } };
+            var st = StatCalc.ComputeWith(_c, p, ClassId.Cook, Cooking.ToEaten(_c, fine));
+            var e = DungeonRules.Enemy(_c, new RunState { routeId = Ids.Area.Meadow, floor = 1, dungeon = true }, Ids.Monster.Slime, false, false);
+            Assert.Greater(e.maxHp, st.damage, "one ordinary hit doesn't kill it");
+        }
     }
 }

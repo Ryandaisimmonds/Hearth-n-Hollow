@@ -105,6 +105,7 @@ namespace HearthHollow.Core
                 windup = 0.6f,
                 cooldownMult = 1.3f,
                 element = Element.Nature,
+                enrageAdd = "boar", enrageAddCount = 2,   // ticket 02 (Ryan, 30 Nov: option A): a second phase at half HP
             });
             c.monsters.Add(new MonsterData
             {

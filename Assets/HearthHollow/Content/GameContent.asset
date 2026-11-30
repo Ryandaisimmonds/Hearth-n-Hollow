@@ -28,8 +28,8 @@ MonoBehaviour:
       armourCap: 0.6
       baseCritChance: 0.1
       critMult: 2
-      monsterHpBase: 6
-      monsterHpPerDiff: 3
+      monsterHpBase: 13
+      monsterHpPerDiff: 4.5
       monsterAtkBase: 2
       monsterAtkPerDiff: 2
       killCoinBase: 8
@@ -79,7 +79,7 @@ MonoBehaviour:
       enemiesPerRoomMin: 2
       enemiesPerRoomMax: 3
       dungeonEliteChance: 0.15
-      bossHpMult: 6
+      bossHpMult: 4
       bossAtkMult: 1.2
       bossRewardMult: 2
       dungeonKillCoinMult: 0.25
@@ -1247,6 +1247,8 @@ MonoBehaviour:
       circles: 0
       swoops: 0
       splits: 1
+      enrageAdd: 
+      enrageAddCount: 0
     - id: boar
       name: Bramble Boar
       emoji: "\U0001F417"
@@ -1269,6 +1271,8 @@ MonoBehaviour:
       circles: 0
       swoops: 0
       splits: 0
+      enrageAdd: 
+      enrageAddCount: 0
     - id: bat
       name: Lantern Bee
       emoji: "\U0001F41D"
@@ -1291,6 +1295,8 @@ MonoBehaviour:
       circles: 0
       swoops: 1
       splits: 0
+      enrageAdd: 
+      enrageAddCount: 0
     - id: crab
       name: Marsh Viper
       emoji: "\U0001F40D"
@@ -1313,6 +1319,8 @@ MonoBehaviour:
       circles: 0
       swoops: 0
       splits: 0
+      enrageAdd: 
+      enrageAddCount: 0
     - id: wolf
       name: Fog Wolf
       emoji: "\U0001F43A"
@@ -1335,6 +1343,8 @@ MonoBehaviour:
       circles: 1
       swoops: 0
       splits: 0
+      enrageAdd: 
+      enrageAddCount: 0
     - id: shaman
       name: Bog Shaman
       emoji: "\U0001F9D9"
@@ -1357,6 +1367,8 @@ MonoBehaviour:
       circles: 0
       swoops: 0
       splits: 0
+      enrageAdd: 
+      enrageAddCount: 0
     - id: dragon
       name: Ember Drake
       emoji: "\U0001F409"
@@ -1379,6 +1391,8 @@ MonoBehaviour:
       circles: 0
       swoops: 0
       splits: 0
+      enrageAdd: 
+      enrageAddCount: 0
     - id: bramble_sow
       name: Bramble Sow
       emoji: "\U0001F417"
@@ -1401,6 +1415,8 @@ MonoBehaviour:
       circles: 0
       swoops: 0
       splits: 0
+      enrageAdd: boar
+      enrageAddCount: 2
     - id: hoarfrost_alpha
       name: Hoarfrost Alpha
       emoji: "\U0001F43A"
@@ -1423,6 +1439,8 @@ MonoBehaviour:
       circles: 0
       swoops: 0
       splits: 0
+      enrageAdd: 
+      enrageAddCount: 0
     - id: ridge_drake
       name: Ridge Drake
       emoji: "\U0001F409"
@@ -1445,6 +1463,8 @@ MonoBehaviour:
       circles: 0
       swoops: 0
       splits: 0
+      enrageAdd: 
+      enrageAddCount: 0
     routes:
     - id: meadow
       name: Meadow Hollow
@@ -3690,6 +3710,21 @@ MonoBehaviour:
       routeId: frosthollow
       floor: 3
       learnAt: yard
+    - moveId: c_skewer
+      kind: 1
+      routeId: chili
+      floor: 2
+      learnAt: yard
+    - moveId: c_pan
+      kind: 1
+      routeId: frosthollow
+      floor: 2
+      learnAt: yard
+    - moveId: c_pin
+      kind: 2
+      routeId: frosthollow
+      floor: 3
+      learnAt: yard
     skillNodes:
     - id: w_whetstone
       classId: 0
@@ -5266,7 +5301,7 @@ MonoBehaviour:
       maxRank: 1
       cost: 1
       requires: e_bellows
-    contentVersion: 47
+    contentVersion: 48
     keyItems:
     - id: glow_lantern
       name: Firefly Lantern

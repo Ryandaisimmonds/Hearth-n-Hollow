@@ -12,7 +12,7 @@ namespace HearthHollow.Core
     {
         /// The content version Create() builds. 45 = the collapsed baseline. A later design change adds a step to
         /// Upgrade() below and bumps this, so an edited GameContent.asset keeps its edits and gains the change.
-        public const int LatestContentVersion = 47;
+        public const int LatestContentVersion = 48;
         const int Baseline = 45;
 
         /// Every class starts on the same small base HP; meals carry a run (Design v2).
@@ -40,7 +40,8 @@ namespace HearthHollow.Core
             if (c.contentVersion < Baseline) { CopyInto(Create(), c); return true; }
             if (c.contentVersion < 46) { MonsterFighting46(c); c.contentVersion = 46; }
             if (c.contentVersion < 47) { Playtest47(c); c.contentVersion = 47; }
-            // Future design changes go here, one step each: if (c.contentVersion < 48) { SomeChange48(c); c.contentVersion = 48; }
+            if (c.contentVersion < 48) { RyansCalls48(c); c.contentVersion = 48; }
+            // Future design changes go here, one step each: if (c.contentVersion < 49) { SomeChange49(c); c.contentVersion = 49; }
             return true;
         }
 
@@ -88,6 +89,23 @@ namespace HearthHollow.Core
                 r.coinMult = src.coinMult;
                 r.storyOutro = src.storyOutro;
             }
+        }
+
+        /// 48 (Ryan's calls on the playtest, 30 Nov): +50% monster HP, the Bramble Sow's second phase, and unlocks for the
+        /// Cook's Skewer Lunge, Frying Pan and Rolling Pin.
+        static void RyansCalls48(GameContent c)
+        {
+            var d = Create();
+            c.tuning.monsterHpBase = d.tuning.monsterHpBase;
+            c.tuning.monsterHpPerDiff = d.tuning.monsterHpPerDiff;
+            c.tuning.bossHpMult = d.tuning.bossHpMult;
+            foreach (var m in c.monsters)
+            {
+                var src = d.monsters.Find(x => x.id == m.id);
+                if (src != null) { m.enrageAdd = src.enrageAdd; m.enrageAddCount = src.enrageAddCount; }
+            }
+            foreach (var u in d.moveUnlocks)
+                if (!c.moveUnlocks.Exists(x => x.moveId == u.moveId)) c.moveUnlocks.Add(u);
         }
 
         /// Overwrites every field of `to` with `from`'s (keeps the object, so anything holding it sees the new data).
