@@ -39,6 +39,8 @@ Much of the "Game design" section below describes the build as it stands, which 
   - **Skill levels in a run** (`RunState.moveLevels`, `GameSession.MoveLevel / SetMoveLevel / LevelUpMove`, max 3): level 1 is the base, each level a bigger, stronger version with more to the effect. Only the lab sets them so far (Skill levels section, and the quick ring's Skill level button); how they level up in a real run isn't decided yet.
 
 ## Open ideas / next steps
+- **30 Nov 2026 playtest** (report: https://claude.ai/artifact/AfL6EP3fFEkihYKH4swsfu): 30 tickets in `.scratch/playtest-2026-11-30/`, fixes on branch `claude/playtest-fixes` (content v47). Still open for Ryan: 01 (Meadow too easy), 02 (Bramble Sow dies in ~5 s), 20 (dash padlock unchecked), 30 (Cook moves with no unlock).
+- Playtesting via MCP while Ryan uses the Mac: InputSystem drops injected keys when Unity isn't focused, so set `InputSystem.settings` to AllDeviceInputAlwaysGoesToGameView + IgnoreFocus and re-enable devices for the test, then restore. Never take supersized screenshots (one crashed the editor).
 - Wire the town to the arc stages (strip the camp down at stage 0) once the town plan settles what's visible per stage.
 - Give the pit's cache room its own look; right now it's a normal room with a chest.
 - Matt Pocock skills are set up (3 Nov): see "Agent skills" below.
